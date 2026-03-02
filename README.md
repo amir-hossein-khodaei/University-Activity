@@ -140,21 +140,29 @@ Before cloning the repository, ensure your development environment is equipped w
 ### 🛠️ Installation & Setup
 
 1. **Clone the repository** to your local machine:
-   <kbd>git clone https://github.com/amir-hossein-khodaei/computer-science-portfolio.git</kbd>
+   ```bash
+   git clone https://github.com/amir-hossein-khodaei/computer-science-portfolio.git
+   ```
 
 2. **Navigate to the project directory**:
-   <kbd>cd computer-science-portfolio</kbd>
+   ```bash
+   cd computer-science-portfolio
+   ```
 
 3. **Running the JavaFX Projects (Maven)**
    To execute any of the advanced GUI projects (e.g., the `clock` app):
-   <kbd>cd "semester 2/Advanced Programing Workshop/clock"</kbd>
-   <kbd>mvn clean javafx:run</kbd>
+   ```bash
+   cd "semester 2/Advanced Programing Workshop/clock"
+   mvn clean javafx:run
+   ```
 
 4. **Compiling C++ Files**
    To test foundational logic files (e.g., `first_code.cpp`):
-   <kbd>cd "semester 1/computer basics"</kbd>
-   <kbd>g++ first_code.cpp -o first_code</kbd>
-   <kbd>./first_code</kbd>
+   ```bash
+   cd "semester 1/computer basics"
+   g++ first_code.cpp -o first_code
+   ./first_code
+   ```
 
 ### ⚙️ Environment Configuration
 
@@ -308,6 +316,13 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## 📬 Contact & Acknowledgments
 
 **Project Author**: [amir-hossein-khodae](https://github.com/amir-hossein-khodae)
+
+<a href="https://github.com/amir-hossein-khodaei">
+  <img src="https://img.shields.io/badge/GitHub-amir-hossein-khodaei-181717?style=for-the-badge&logo=github" alt="GitHub Profile">
+</a>
+<a href="mailto:amkhossein@gmail.com">
+  <img src="https://img.shields.io/badge/Email-Contact_Me-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email Contact">
+</a>
 
 ### Acknowledgments
 
