@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refactoring: The Art of Clean Code</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Theme based on your 3D Illustrations (Teal, Purple, Soft White) */
+            --bg-body: #f1f5f9;
+            --bg-slide: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --accent-purple: #8b5cf6; /* Matches the Purple Hat */
+            --accent-teal: #14b8a6;   /* Matches the Teal Blocks */
+            --accent-yellow: #f59e0b; /* Matches the Yellow Helmet */
+            --danger: #ef4444;
+            --success: #10b981;
+            --code-bg: #0f172a;
+            --font-main: 'Vazirmatn', sans-serif;
+            --font-code: 'Consolas', 'Monaco', monospace;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background-color: #0f172a; /* Dark surroundings */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-main);
+            overflow: hidden;
+        }
+
+        /* --- 16:9 SLIDE CONTAINER --- */
+        #stage {
+            width: 100%;
+            max-width: 1600px;
+            aspect-ratio: 16/9;
+            background: var(--bg-slide);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- SLIDE STYLES --- */
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 50px 70px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+            background: white;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 { font-size: 4rem; color: var(--text-main); margin: 0; font-weight: 900; }
+        h2 { font-size: 2.8rem; color: var(--accent-purple); margin-bottom: 20px; font-weight: 800; }
+        h3 { font-size: 1.8rem; color: var(--text-main); margin: 10px 0; }
+        p, li { font-size: 1.5rem; color: var(--text-light); line-height: 1.6; }
+
+        /* --- LAYOUTS --- */
+        .row { display: flex; width: 100%; height: 100%; gap: 40px; align-items: center; }
+        .col { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .center-content { align-items: center; text-align: center; }
+
+        /* --- IMAGES --- */
+        .illustration {
+            width: 100%;
+            height: auto;
+            max-height: 500px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));
+        }
+
+        /* --- CODE COMPARISON --- */
+        .code-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            height: 100%;
+            margin-top: 10px;
+        }
+
+        .code-panel {
+            background: #f8fafc;
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2e8f0;
+        }
+
+        .panel-header {
+            padding: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+        }
+        .bad-header { background: var(--danger); }
+        .good-header { background: var(--accent-teal); }
+
+        .code-block {
+            background: var(--code-bg);
+            color: #e2e8f0;
+            padding: 20px;
+            font-family: var(--font-code);
+            font-size: 1rem;
+            flex: 1;
+            overflow: auto;
+            direction: ltr;
+            text-align: left;
+            white-space: pre;
+        }
+
+        /* Syntax Highlight Mock */
+        .k { color: #c678dd; } .f { color: #61afef; } .s { color: #98c379; } .c { color: #5c6370; font-style: italic; }
+
+        /* --- UI ELEMENTS --- */
+        .progress-bar { position: absolute; bottom: 0; left: 0; height: 6px; background: var(--accent-purple); width: 0%; transition: width 0.3s; z-index: 10; }
+        .counter { position: absolute; bottom: 20px; left: 30px; font-family: var(--font-code); color: var(--text-light); z-index: 10; }
+
+    </style>
+</head>
+<body>
+
+    <div id="stage">
+
+        <!-- SLIDE 1: INTRO -->
+        <div class="slide active center-content">
+            <img src="castle.png" alt="Castle" class="illustration" style="max-height: 400px;">
+            <h1 style="margin-top: 20px;">Refactoring</h1>
+            <p style="font-size: 1.8rem; color: var(--accent-teal);">هنر بازسازی کد، بدون تغییر عملکرد</p>
+            <div style="margin-top: 20px; background: #f1f5f9; padding: 10px 30px; border-radius: 50px; display: inline-block;">
+                <i class="fas fa-clock"></i> 15 Minutes
+            </div>
+        </div>
+
+        <!-- SLIDE 2: ENTROPY -->
+        <div class="slide">
+            <h2>واقعیت تلخ: آنتروپی نرم‌افزار</h2>
+            <div class="row">
+                <div class="col">
+                    <h3>قانون دوم ترمودینامیک</h3>
+                    <p>سیستم‌ها به طور طبیعی به سمت بی‌نظمی می‌روند.</p>
+                    <ul style="margin-top: 20px;">
+                        <li><strong>بلوک‌های منظم (روز اول):</strong> معماری تمیز، توسعه سریع.</li>
+                        <li><strong>بلوک‌های درهم (یک سال بعد):</strong> کد اسپاگتی، ترس از تغییر.</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <!-- Image: Ordered blocks vs Chaos blocks -->
+                    <img src="blocks.png" alt="Entropy" class="illustration">
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: DEFINITION -->
+        <div class="slide center-content">
+            <h2>ریفکتورینگ دقیقا چیست؟</h2>
+            <div class="row">
+                <div class="col">
+                    <!-- Image: Gears inside box -->
+                    <img src="gears.png" alt="Internal Structure" class="illustration">
+                </div>
+                <div class="col" style="text-align: right;">
+                    <blockquote style="font-size: 1.8rem; border-right: 5px solid var(--accent-purple); padding-right: 20px;">
+                        "تغییر در ساختار داخلی نرم‌افزار<br>برای فهم راحت‌تر و تغییر ارزان‌تر<br>
+                        <strong style="color: var(--accent-teal);">بدون تغییر در رفتار بیرونی."</strong>
+                    </blockquote>
+                    <p style="margin-top: 30px; color: var(--danger);"><i class="fas fa-times"></i> رفع باگ نیست.</p>
+                    <p style="color: var(--danger);"><i class="fas fa-times"></i> بازنویسی (Rewrite) نیست.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: TWO HATS -->
+        <div class="slide">
+            <h2>استعاره دو کلاه (The Two Hats)</h2>
+            <p>مارتین فاولر: شما نمی‌توانید همزمان دو کلاه سرتان بگذارید.</p>
+            <div class="row">
+                <div class="col center-content">
+                    <!-- Image: Yellow and Purple Hats -->
+                    <img src="hats.png" alt="Two Hats" class="illustration" style="max-height: 350px;">
+                </div>
+                <div class="col">
+                    <div style="margin-bottom: 30px;">
+                        <h3 style="color: var(--accent-yellow);">👷 کلاه زرد (Feature)</h3>
+                        <p>افزودن قابلیت جدید. کد ممکن است کمی کثیف شود. هدف: کار کردن برنامه.</p>
+                    </div>
+                    <div>
+                        <h3 style="color: var(--accent-purple);">🎩 کلاه بنفش (Refactor)</h3>
+                        <p>هیچ قابلیتی اضافه نمی‌شود. فقط تمیزکاری. هدف: ساختار بهتر.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: KITCHEN ANALOGY -->
+        <div class="slide">
+            <h2>چرا؟ تمثیل آشپزخانه</h2>
+            <div class="row">
+                <div class="col">
+                    <h3>بدهی فنی (Technical Debt)</h3>
+                    <p>اگر ظرف‌ها را نشویید (کد کثیف)، اولش سریع هستید. اما بعد از ۲ ساعت چه؟</p>
+                    <ul>
+                        <li>جایی برای آشپزی نیست.</li>
+                        <li>کیفیت غذا افت می‌کند (Bug).</li>
+                        <li>سرعت سرویس‌دهی صفر می‌شود.</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <!-- Image: Dirty vs Clean Dishes -->
+                    <img src="kitchen.png" alt="Kitchen Analogy" class="illustration">
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: CODE SMELLS -->
+        <div class="slide center-content">
+            <h2>بوی بد کد (Code Smells)</h2>
+            <p>علائمی که نشان می‌دهد کد نیاز به درمان دارد:</p>
+            <!-- Image: 4 Icons (Duplication, Long Method, God Object, Magic Numbers) -->
+            <img src="smells.png" alt="Code Smells" class="illustration" style="max-height: 450px;">
+        </div>
+
+        <!-- SLIDE 7: EXAMPLE 1 - NAMING -->
+        <div class="slide">
+            <h2>۱. نام‌گذاری‌های مرموز</h2>
+            <p>کد باید مثل یک کتاب خوانده شود.</p>
+            <div class="code-container">
+                <div class="code-panel">
+                    <div class="panel-header bad-header">Before (Messy)</div>
+                    <div class="code-block">
+<span class="k">def</span> <span class="f">chk</span>(d):
+    <span class="c"># d is days elapsed</span>
+    <span class="k">if</span> d > 45:
+        <span class="k">return</span> <span class="k">True</span>
+    <span class="k">return</span> <span class="k">False</span>
+                    </div>
+                </div>
+                <div class="code-panel">
+                    <div class="panel-header good-header">After (Clean)</div>
+                    <div class="code-block">
+<span class="k">def</span> <span class="f">is_subscription_expired</span>(days):
+    <span class="s">TRIAL_LIMIT</span> = 45
+    
+    <span class="k">return</span> days > <span class="s">TRIAL_LIMIT</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: EXAMPLE 2 - MAGIC NUMBERS -->
+        <div class="slide">
+            <h2>۲. اعداد جادویی (Magic Numbers)</h2>
+            <div class="code-container">
+                <div class="code-panel">
+                    <div class="panel-header bad-header">🧙‍♂️ Magic Numbers</div>
+                    <div class="code-block">
+<span class="k">if</span> password.length < 8:
+    <span class="k">print</span>(<span class="s">"Error"</span>)
+
+<span class="c"># ... later ...</span>
+
+<span class="k">if</span> attempts > 3:
+    <span class="f">sleep</span>(86400) <span class="c"># What is this??</span>
+                    </div>
+                </div>
+                <div class="code-panel">
+                    <div class="panel-header good-header">💎 Constants</div>
+                    <div class="code-block">
+<span class="s">MIN_PASS_LEN</span> = 8
+<span class="s">MAX_ATTEMPTS</span> = 3
+<span class="s">SECONDS_IN_DAY</span> = 86400
+
+<span class="k">if</span> password.length < <span class="s">MIN_PASS_LEN</span>:
+    <span class="k">print</span>(<span class="s">"Error"</span>)
+
+<span class="k">if</span> attempts > <span class="s">MAX_ATTEMPTS</span>:
+    <span class="f">sleep</span>(<span class="s">SECONDS_IN_DAY</span>)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: EXAMPLE 3 - EXTRACT METHOD -->
+        <div class="slide">
+            <h2>۳. توابع طولانی (Long Method)</h2>
+            <p>راه حل: Extract Method. کد را تکه تکه کنید.</p>
+            <div class="code-container">
+                <div class="code-panel">
+                    <div class="panel-header bad-header">📜 Spaghetti</div>
+                    <div class="code-block" style="font-size: 0.85rem;">
+<span class="k">def</span> <span class="f">print_owing</span>(invoice):
+    print(<span class="s">"*** Header ***"</span>)
+    
+    outstanding = 0
+    <span class="k">for</span> o <span class="k">in</span> invoice.orders:
+        outstanding += o.amount
+    
+    print(<span class="s">"name: "</span> + invoice.customer)
+    print(<span class="s">"amount: "</span> + outstanding)
+                    </div>
+                </div>
+                <div class="code-panel">
+                    <div class="panel-header good-header">🧩 Modular</div>
+                    <div class="code-block" style="font-size: 0.85rem;">
+<span class="k">def</span> <span class="f">print_owing</span>(invoice):
+    <span class="f">print_header</span>()
+    total = <span class="f">calc_outstanding</span>(invoice)
+    <span class="f">print_details</span>(total)
+
+<span class="k">def</span> <span class="f">calc_outstanding</span>(inv):
+    <span class="k">return</span> sum(o.amount <span class="k">for</span> o <span class="k">in</span> inv)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: SAFETY NET -->
+        <div class="slide">
+            <h2>امنیت: تست‌ها (Tests)</h2>
+            <div class="row">
+                <div class="col">
+                    <h3>توری ایمنی</h3>
+                    <p>بدون تست، شما ریفکتور نمی‌کنید، بلکه قمار می‌کنید.</p>
+                    <p>چرخه صحیح:</p>
+                    <ol>
+                        <li style="color: var(--danger);">تست قرمز (نوشتن تست)</li>
+                        <li style="color: var(--success);">تست سبز (نوشتن کد)</li>
+                        <li style="color: var(--accent-purple);"><strong>Refactor (تمیز کردن)</strong></li>
+                    </ol>
+                </div>
+                <div class="col center-content">
+                    <!-- Image: Character on Trapeze with Safety Net -->
+                    <img src="trapeze.png" alt="Safety Net" class="illustration">
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: BABY STEPS -->
+        <div class="slide">
+            <h2>چگونه شروع کنیم؟</h2>
+            <div class="row">
+                <div class="col center-content">
+                    <!-- Image: Stairs vs Wall -->
+                    <img src="stairs.png" alt="Baby Steps" class="illustration">
+                </div>
+                <div class="col">
+                    <h3>گام‌های کوچک (Baby Steps)</h3>
+                    <p>نخواهید که کل دیوار را یکباره بالا بروید.</p>
+                    <ul>
+                        <li>یک متغیر را تغییر نام دهید.</li>
+                        <li>تست را اجرا کنید.</li>
+                        <li>کامیت کنید.</li>
+                    </ul>
+                    <p>تغییرات کوچک = ترس کمتر.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: CULTURE -->
+        <div class="slide">
+            <h2>فرهنگ تیمی: قانون پیشاهنگی</h2>
+            <h3 style="color: var(--accent-teal);">The Boy Scout Rule</h3>
+            <div class="row">
+                <div class="col">
+                    <blockquote style="font-size: 2rem;">
+                        "همیشه کد را کمی تمیزتر از زمانی که تحویل گرفتید، رها کنید."
+                    </blockquote>
+                    <p>لازم نیست کل جنگل را تمیز کنید. فقط زباله‌ای که جلوی پایتان است را بردارید.</p>
+                </div>
+                <div class="col center-content">
+                    <!-- Image: Campfire / Tent -->
+                    <img src="campfire.png" alt="Boy Scout Rule" class="illustration">
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: Q&A -->
+        <div class="slide center-content">
+            <!-- Image: Big Question Mark -->
+            <img src="qa.png" alt="Q & A" class="illustration" style="max-height: 400px; margin-bottom: 30px;">
+            <h1>سوالی هست؟</h1>
+            <p style="margin-top: 20px;">Refactoring: Clean Code, Better Future.</p>
+        </div>
+
+    </div>
+
+    <!-- NAVIGATION UI -->
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="counter" id="counter">1 / 13</div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const counter = document.getElementById('counter');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) slide.classList.add('active');
+            });
+
+            // Update Progress
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            counter.innerText = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        function next() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prev() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        // Keyboard Controls
+        document.addEventListener('keydown', (e) => {
+            if (['ArrowRight', ' ', 'Enter', 'PageDown'].includes(e.key)) next();
+            if (['ArrowLeft', 'Backspace', 'PageUp'].includes(e.key)) prev();
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+</html>
